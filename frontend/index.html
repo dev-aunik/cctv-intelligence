@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face/Object Recognition Dashboard</title>
+    <!-- Tailwind CSS -->
+    <link href="/styles.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen p-6">
+    <div class="max-w-7xl mx-auto space-y-6">
+        <header class="flex justify-between items-center pb-4 border-b border-gray-700">
+            <h1 class="text-3xl font-bold">CCTV Intelligence Dashboard</h1>
+            <div class="flex items-center space-x-4">
+                <button onclick="document.getElementById('add-camera-modal').classList.remove('hidden')" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white font-semibold">
+                    + Add Camera
+                </button>
+                <select id="camera-select" class="bg-gray-800 border border-gray-600 rounded px-4 py-2 text-white">
+                    <option>All Cameras</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Add Camera Modal -->
+        <div id="add-camera-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div class="bg-gray-800 rounded-lg p-6 shadow-xl w-96 max-w-full m-4">
+                <h2 class="text-xl font-bold mb-4">Add New Camera</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Camera Name</label>
+                        <input type="text" id="camera-name-input" placeholder="e.g. Lobby Camera" class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white mb-3">
+                        
+                        <label class="block text-sm font-medium mb-1">Camera Stream URL / Device ID</label>
+                        <input type="text" id="camera-url-input" placeholder="e.g. 0 or rtsp://..." class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        <p class="text-xs text-gray-400 mt-1">Use "0" for local webcam or RTSP URL for IP cameras.</p>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button onclick="document.getElementById('add-camera-modal').classList.add('hidden')" class="px-4 py-2 bg-gray-600 hover:bg-gray-500 rounded text-white font-medium">Cancel</button>
+                        <button onclick="submitNewCamera()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-white font-medium">Add</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Main Live Feed -->
+            <div class="col-span-2 bg-gray-800 p-4 rounded shadow">
+                <h2 class="text-xl font-semibold mb-2">Live Feed</h2>
+                <div class="relative bg-black aspect-video rounded overflow-hidden">
+                    <canvas id="live-feed-canvas" class="w-full h-full"></canvas>
+                    <video id="webcam-video" class="hidden" autoplay playsinline></video>
+                    <!-- Hover info for overlays handled in JS -->
+                </div>
+            </div>
+
+            <!-- Analytics and Panel -->
+            <div class="space-y-6">
+                <!-- Alerts / Notifications -->
+                <div class="bg-gray-800 p-4 rounded shadow">
+                    <h2 class="text-xl font-semibold mb-2 text-red-400">Alerts</h2>
+                    <ul id="alerts-list" class="space-y-2 text-sm">
+                        <!-- Alert items -->
+                    </ul>
+                </div>
+
+                <!-- Recent Detections -->
+                <div class="bg-gray-800 p-4 rounded shadow">
+                    <h2 class="text-xl font-semibold mb-2">Recent Detections</h2>
+                    <div id="recent-panel" class="space-y-2">
+                        <!-- Recent faces or objects -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Counters -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-gray-800 p-4 rounded shadow text-center">
+                <h3 class="text-lg font-semibold mb-2 text-gray-400">Faces Detected</h3>
+                <p id="counter-faces" class="text-4xl font-bold text-green-400">0</p>
+            </div>
+            <div class="bg-gray-800 p-4 rounded shadow text-center">
+                <h3 class="text-lg font-semibold mb-2 text-gray-400">Estimated Persons</h3>
+                <p id="counter-persons" class="text-4xl font-bold text-blue-400">0</p>
+            </div>
+            <div class="bg-gray-800 p-4 rounded shadow text-center">
+                <h3 class="text-lg font-semibold mb-2 text-gray-400">Other Objects</h3>
+                <p id="counter-objects" class="text-4xl font-bold text-purple-400">0</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/app.js"></script>
+</body>
+</html>
