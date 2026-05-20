@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   backend:
     build:
@@ -8,9 +6,11 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - DB_HOST=postgres
-      - REDIS_HOST=redis
-      - ENCRYPTION_KEY=super_secret_32_byte_key_here
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      CAMERA_NAME: "${CAMERA_NAME:-Local Webcam}"
+      CAMERA_URL: "${CAMERA_URL:-0}"
+      ENCRYPTION_KEY: "${ENCRYPTION_KEY:-change-me-in-local-env}"
     depends_on:
       - postgres
       - redis
@@ -18,13 +18,9 @@ services:
   postgres:
     image: postgres:15
     environment:
-      - POSTGRES_USER=admin
-      - POSTGRES_PASSWORD=secret
-      - POSTGRES_DB=cctv
+      POSTGRES_USER: "${POSTGRES_USER:-admin}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-secret}"
+      POSTGRES_DB: "${POSTGRES_DB:-cctv}"
 
   redis:
     image: redis:7-alpine
-
-  # Optional NATS / RabbitMQ if queue is needed
-  # nats:
-  #   image: nats:latest

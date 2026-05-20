@@ -1,5 +1,7 @@
 package main
 
+import "os"
+
 // CameraConfig for startup feeds
 type CameraConfig struct {
 	Name string
@@ -16,10 +18,19 @@ type Config struct {
 
 // LoadConfig loads the app configuration from env / file
 func LoadConfig() *Config {
+	cameraName := os.Getenv("CAMERA_NAME")
+	if cameraName == "" {
+		cameraName = "Local Webcam"
+	}
+
+	cameraURL := os.Getenv("CAMERA_URL")
+	if cameraURL == "" {
+		cameraURL = "0"
+	}
+
 	return &Config{
 		Cameras: []CameraConfig{
-			{Name: "Front Door", URL: "rtsp://admin:password@192.168.1.10:554/stream1"},
-			// {Name: "Local Webcam", URL: "0"},
+			{Name: cameraName, URL: cameraURL},
 		},
 	}
 }

@@ -1,48 +1,75 @@
-# Face/Object Detection Project Guidelines & Plan
+# CCTV Intelligence
 
-## 1. Project Overview
-A secure, high-performance, multi-camera face/object detection system with:
-- Real-time detection via Pigo (lightweight) or gocv DNN (accurate)
-- Optional gender, age, object recognition (via TensorFlow Lite/ONNX)
-- Multi-camera support (IP cameras, webcams)
-- Real-time WebSocket feed to frontend
-- Modern Tailwind dashboard
-- Secure encrypted storage of face embeddings (no raw images)
-- Scalable architecture with queues and caching
-- Japanese market compliance (APPI)
+Prototype for a camera monitoring system with a Go backend, WebSocket updates, and a small browser dashboard.
 
-## 2. Infrastructure
-- **Go Backend**: `backend/` handles camera feeds, WebSocket broadcasting, and ML model inference.
-- **Frontend**: `frontend/` presents a Tailwind+Vanilla JS dashboard with Chart.js analytics.
-- **Models**: `models/` is the storage location for OpenCV/Pigo or ONNX cascades.
-- **Deployment**: `docker/` provides Containerization configurations (Dockerfile + Docker Compose) for app, Redis, and Postgres.
+The repository is structured to keep camera ingestion, detection, queueing, encryption, and frontend display separate. It is useful as a starting point for real-time video processing work.
 
-## 3. Key Components
-See `backend/` sources for clear abstraction mapping.
-- **camera.go**: Gocv frame acquisition and resize/preprocessing.
-- **detector.go**: Multi-model inference handler.
-- **embeddings.go**: Storage conversion and AES-256 formatting.
-- **queue.go**: Message-queue integration for scalability beyond single machine limits.
-- **websocket.go**: Delivery of canvas paints and notification packets to UI.
+## Features
 
-## 4. Phase-Wise Development Plan
-| Phase | Task |
-|---|---|
-| 1 | Setup Go project, gocv, Pigo/gocv DNN, connect 1 camera, detect faces |
-| 2 | Multi-camera support + WebSocket feed |
-| 3 | Generate & encrypt embeddings + store in DB |
-| 4 | Tailwind dashboard: live feed, analytics, overlays |
-| 5 | Add optional age/gender/object recognition (TFLite/ONNX) |
-| 6 | Queue system for multi-camera scalability |
-| 7 | Lux, distance handling, camera calibration |
-| 8 | Benchmarking & performance tuning |
-| 9 | Security & APPI compliance |
-| 10 | Optional: Typesense search, alerts, push notifications |
+- Go backend with HTTP and WebSocket routes
+- Camera feed abstraction for RTSP/IP camera sources
+- Placeholder detection layer for face/object recognition
+- Frontend dashboard for live updates
+- Docker setup with Redis and PostgreSQL
+- Utility package for logging, benchmarking, and encryption work
 
-## 5. Security & Compliance
-- Embeddings are encrypted using **AES-256** before storage.
-- Storage does **NOT retain raw images** to ensure **APPI Compliance** (Act on the Protection of Personal Information). Data retention policy implemented (e.g., 90 days wipe).
+## Stack
 
----
+- Go
+- WebSockets
+- PostgreSQL
+- Redis
+- Docker Compose
+- HTML, CSS, JavaScript
 
-_This repository is initialized and ready for code generators inside `.go` files._
+## Project Structure
+
+```text
+.
+├── backend/
+│   ├── camera.go
+│   ├── detector.go
+│   ├── embeddings.go
+│   ├── queue.go
+│   ├── websocket.go
+│   └── utils/
+├── docker/
+│   ├── Dockerfile
+│   └── docker-compose.yml
+├── frontend/
+├── go.mod
+└── README.md
+```
+
+## Run With Docker
+
+```bash
+cp .env.example .env
+docker compose -f docker/docker-compose.yml up --build
+```
+
+Open:
+
+```text
+http://localhost:8080
+```
+
+## Local Development
+
+```bash
+go run ./backend
+```
+
+By default the app uses a local webcam source:
+
+```text
+CAMERA_URL=0
+```
+
+For an IP camera, set `CAMERA_URL` in `.env` or your shell.
+
+## Notes
+
+- Real camera processing with GoCV requires OpenCV and GoCV installed on the host or inside the container.
+- The current detection layer is intentionally stubbed so the project can be extended step by step.
+- Do not commit real camera URLs, usernames, passwords, or encryption keys.
