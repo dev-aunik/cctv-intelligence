@@ -73,3 +73,10 @@ For an IP camera, set `CAMERA_URL` in `.env` or your shell.
 - Real camera processing with GoCV requires OpenCV and GoCV installed on the host or inside the container.
 - The current detection layer is intentionally stubbed so the project can be extended step by step.
 - Do not commit real camera URLs, usernames, passwords, or encryption keys.
+
+## Roadmap
+
+- Connect a real RTSP camera stream through GoCV.
+- Add frame-level detection and event publishing.
+- Store detection metadata without saving raw camera frames.
+- Add dashboard filters for camera, time range, and event type.
